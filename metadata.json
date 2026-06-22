@@ -1,0 +1,6 @@
+{
+  "name": "Magic Creative Studio",
+  "description": "Premium design and video editing portfolio website featuring a dark mode cyberpunk theme with neon purple accents, interactive design brief generator, and sleek responsive sections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
