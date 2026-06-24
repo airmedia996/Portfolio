@@ -18,6 +18,7 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Play,
   Pause,
   Layers,
@@ -47,6 +48,7 @@ import { McsLogo } from './components/McsLogo';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectShowcaseModal } from './components/ProjectShowcaseModal';
 import { FAQSection } from './components/FAQSection';
+import { PremiumSubscription } from './components/PremiumSubscription';
 
 
 // Framer Motion staggered grid entrance variants
@@ -301,6 +303,11 @@ export default function App() {
 
   // Interactive Project Filter
   const [projectFilter, setProjectFilter] = useState('all');
+  const [visibleProjectsCount, setVisibleProjectsCount] = useState(6);
+
+  useEffect(() => {
+    setVisibleProjectsCount(6);
+  }, [projectFilter]);
 
   // Interactive Blog filter/search states
   const [blogSearchQuery, setBlogSearchQuery] = useState('');
@@ -1154,6 +1161,16 @@ Because information is safely segmented into its own capsule cards, layouts rema
               )}
             </a>
             <a 
+              href="#premium-server" 
+              onClick={() => setActiveTab('premium-server')}
+              className={`transition-colors relative py-2 hover:text-white ${activeTab === 'premium-server' ? 'text-white font-semibold' : ''}`}
+            >
+              Premium Node
+              {activeTab === 'premium-server' && (
+                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full"></span>
+              )}
+            </a>
+            <a 
               href="#contact" 
               onClick={() => setActiveTab('contact')}
               className={`transition-colors relative py-2 hover:text-white ${activeTab === 'contact' ? 'text-white font-semibold' : ''}`}
@@ -1283,6 +1300,20 @@ Because information is safely segmented into its own capsule cards, layouts rema
                     }`}
                   >
                     Blog
+                  </a>
+                  <a 
+                    href="#premium-server" 
+                    onClick={() => {
+                      setActiveTab('premium-server');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`text-sm font-semibold px-4 py-2.5 rounded-xl transition-all ${
+                      activeTab === 'premium-server' 
+                        ? 'text-white bg-violet-600/15 border-l-2 border-violet-500' 
+                        : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    Premium Node
                   </a>
                   <a 
                     href="#contact" 
@@ -1922,7 +1953,7 @@ Because information is safely segmented into its own capsule cards, layouts rema
           animate="show"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {filteredProjects.map((project, idx) => (
+          {filteredProjects.slice(0, visibleProjectsCount).map((project, idx) => (
             <ProjectCard 
               key={project.id || idx.toString()}
               project={project}
@@ -1931,6 +1962,21 @@ Because information is safely segmented into its own capsule cards, layouts rema
             />
           ))}
         </motion.div>
+
+        {filteredProjects.length > visibleProjectsCount && (
+          <div className="flex justify-center mt-12">
+            <button
+              onClick={() => setVisibleProjectsCount(prev => prev + 6)}
+              className="px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest text-white bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:opacity-95 shadow-xl shadow-violet-500/10 cursor-pointer flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95 group"
+            >
+              <ChevronDown className="w-4 h-4 text-white group-hover:translate-y-0.5 transition-transform" />
+              <span>Load More Projects</span>
+              <span className="text-[10px] bg-black/30 px-2 py-0.5 rounded-full font-mono text-zinc-300 font-medium">
+                {filteredProjects.length - visibleProjectsCount} remaining
+              </span>
+            </button>
+          </div>
+        )}
 
       </section>
 
@@ -2257,6 +2303,9 @@ Because information is safely segmented into its own capsule cards, layouts rema
         </div>
       </section>
 
+      {/* DEDICATED PREMIUM RENDER SERVER & FREE ASSET VAULT */}
+      <PremiumSubscription />
+
       {/* TRANSPARENT FAQ SECTION */}
       <FAQSection />
 
@@ -2277,7 +2326,7 @@ Because information is safely segmented into its own capsule cards, layouts rema
               <Mail className="w-5 h-5 text-fuchsia-400 flex-shrink-0 mt-0.5" />
               <div>
                 <div className="text-xs font-mono uppercase text-zinc-500">EMAIL SUPPORT</div>
-                <a href="mailto:magiccreativestudio@gmail.com" className="text-xs font-bold text-white hover:text-violet-400 hover:underline transition-all">magiccreativestudio@gmail.com</a>
+                <a href="mailto:magiccreativestudio996@gmail.com" className="text-xs font-bold text-white hover:text-violet-400 hover:underline transition-all">magiccreativestudio996@gmail.com</a>
               </div>
             </div>
 
@@ -2449,6 +2498,7 @@ Because information is safely segmented into its own capsule cards, layouts rema
             <ul className="space-y-1.5 text-xs text-zinc-500 font-medium">
               <li><a href="#home" className="hover:text-[#a78bfa] transition-colors">Home Archive</a></li>
               <li><a href="#services" className="hover:text-[#a78bfa] transition-colors">Digital Services</a></li>
+              <li><a href="#premium-server" className="hover:text-[#a78bfa] transition-colors">Premium Server Node</a></li>
               <li><a href="#portfolio" className="hover:text-[#a78bfa] transition-colors">Design Portfolio</a></li>
               <li><a href="#about" className="hover:text-[#a78bfa] transition-colors">About Executives</a></li>
               <li><a href="#contact" className="hover:text-[#a78bfa] transition-colors">Contact Support</a></li>
@@ -2461,7 +2511,7 @@ Because information is safely segmented into its own capsule cards, layouts rema
             <div className="space-y-2 text-xs text-zinc-500 font-medium">
               <div className="flex items-center gap-2">
                 <span className="text-zinc-600 font-mono text-[9px] w-9">EMAIL:</span>
-                <a href="mailto:magiccreativestudio@gmail.com" className="text-zinc-300 hover:text-violet-400 hover:underline transition-colors">magiccreativestudio@gmail.com</a>
+                <a href="mailto:magiccreativestudio996@gmail.com" className="text-zinc-300 hover:text-violet-400 hover:underline transition-colors">magiccreativestudio996@gmail.com</a>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-zinc-600 font-mono text-[9px] w-9">CALL:</span>
@@ -2740,9 +2790,9 @@ Because information is safely segmented into its own capsule cards, layouts rema
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            whileHover={{ scale: 1.1, translateY: -2 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            whileHover={{ scale: 1.1, translateY: -2, rotate: -15 }}
+            whileTap={{ scale: 0.92, rotate: 5 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="fixed bottom-8 right-8 z-[100] p-4 rounded-full bg-[#0a0625]/95 border border-violet-500/45 hover:border-fuchsia-500 text-violet-300 hover:text-white shadow-2xl hover:shadow-violet-500/25 backdrop-blur-md cursor-pointer transition-all flex items-center justify-center group"
             aria-label="Back to Top"

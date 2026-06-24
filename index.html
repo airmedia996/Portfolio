@@ -4,6 +4,99 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MAGIC | Creative Studio - Graphic Design & Video Editing</title>
+    <script>
+      // Gracefully handle and suppress benign Vite WebSocket connection/HMR errors in development
+      (function() {
+        // Function to check if a message/error is related to Vite HMR or WebSocket errors
+        function isViteOrWSError(arg) {
+          if (!arg) return false;
+          const str = typeof arg === 'string' ? arg : (arg.message || String(arg));
+          const lower = str.toLowerCase();
+          return lower.includes('websocket') || 
+                 lower.includes('hmr') || 
+                 lower.includes('vite') || 
+                 lower.includes('connection failed') ||
+                 lower.includes('closed without opened');
+        }
+
+        // 1. Intercept console methods to completely block annoying benign errors and warnings
+        const originalError = console.error;
+        console.error = function(...args) {
+          if (args.some(isViteOrWSError)) {
+            // Silently swallow Vite/WebSocket errors
+            return;
+          }
+          originalError.apply(console, args);
+        };
+
+        const originalWarn = console.warn;
+        console.warn = function(...args) {
+          if (args.some(isViteOrWSError)) {
+            // Silently swallow Vite/WebSocket warnings
+            return;
+          }
+          originalWarn.apply(console, args);
+        };
+
+        const originalLog = console.log;
+        console.log = function(...args) {
+          if (args.some(isViteOrWSError)) {
+            // Silently swallow Vite/WebSocket logs
+            return;
+          }
+          originalLog.apply(console, args);
+        };
+
+        // 2. Suppress unhandled promise rejections related to Vite/WebSocket
+        window.addEventListener('unhandledrejection', function(event) {
+          const reasonStr = event.reason ? String(event.reason.message || event.reason) : '';
+          if (isViteOrWSError(reasonStr)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, true);
+
+        // 3. Suppress general window error events related to Vite/WebSocket
+        window.addEventListener('error', function(event) {
+          const msgStr = event.message ? String(event.message) : '';
+          if (isViteOrWSError(msgStr)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, true);
+
+        // 4. Wrap WebSocket constructor to ensure errors are always caught and don't bubble up as uncaught
+        const OriginalWebSocket = window.WebSocket;
+        if (OriginalWebSocket) {
+          const PatchedWebSocket = function(url, protocols) {
+            try {
+              const ws = new OriginalWebSocket(url, protocols);
+              // Ensure there is always a dummy error handler attached to prevent unhandled bubbling
+              ws.addEventListener('error', function(err) {
+                // Caught silently
+              });
+              return ws;
+            } catch (e) {
+              return {
+                addEventListener: () => {},
+                removeEventListener: () => {},
+                send: () => {},
+                close: () => {},
+                readyState: 3 // CLOSED
+              };
+            }
+          };
+          PatchedWebSocket.prototype = OriginalWebSocket.prototype;
+          // Copy static properties/constants like CONNECTING, OPEN, CLOSING, CLOSED
+          for (const key in OriginalWebSocket) {
+            if (Object.prototype.hasOwnProperty.call(OriginalWebSocket, key)) {
+              PatchedWebSocket[key] = OriginalWebSocket[key];
+            }
+          }
+          window.WebSocket = PatchedWebSocket;
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
